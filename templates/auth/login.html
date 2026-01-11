@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Anmeldung - GSMartsol Plattform{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <h2>Anmeldung</h2>
+        <p class="login-description">Geben Sie Ihre E-Mail-Adresse ein, um einen OTP-Code zu erhalten.</p>
+        
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="email">E-Mail-Adresse</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    value="{{ email|default:'' }}" 
+                    required 
+                    autofocus
+                    placeholder="ihre.email@example.com"
+                    class="form-control"
+                >
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                OTP-Code anfordern
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p><small>Nur whitelisted E-Mail-Adressen können sich anmelden.</small></p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 2rem 0;
+    }
+    
+    .login-box {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    
+    .login-box h2 {
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+    
+    .login-description {
+        color: #aaa;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        color: #fff;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #444;
+        border-radius: 4px;
+        background: #2a2a2a;
+        color: #fff;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #4a9eff;
+        box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-primary {
+        background: #4a9eff;
+        color: #fff;
+    }
+    
+    .btn-primary:hover {
+        background: #3a8eef;
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .alert-error {
+        background: #4a1a1a;
+        border: 1px solid #8b2a2a;
+        color: #ff6b6b;
+    }
+    
+    .alert-success {
+        background: #1a4a1a;
+        border: 1px solid #2a8b2a;
+        color: #6bff6b;
+    }
+    
+    .alert-warning {
+        background: #4a4a1a;
+        border: 1px solid #8b8b2a;
+        color: #ffff6b;
+    }
+    
+    .login-footer {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+    
+    .login-footer p {
+        color: #666;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GSMartsol Plattform - Projektstatus{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+    
+    .status-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .status-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+    }
+    
+    .status-header p {
+        margin: 0;
+        opacity: 0.9;
+    }
+    
+    .overall-progress {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .progress-bar {
+        background: #ecf0f1;
+        border-radius: 10px;
+        height: 30px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    
+    .progress-fill {
+        background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
+        height: 100%;
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    
+    .sprint-card {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid #3498db;
+    }
+    
+    .sprint-card.completed {
+        border-left-color: #27ae60;
+    }
+    
+    .sprint-card.in-progress {
+        border-left-color: #f39c12;
+    }
+    
+    .sprint-card.pending {
+        border-left-color: #95a5a6;
+    }
+    
+    .sprint-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .sprint-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .sprint-status {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-in-progress {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-pending {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+    
+    .features-list {
+        list-style: none;
+        padding: 0;
+        margin: 1rem 0 0 0;
+    }
+    
+    .feature-item {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .feature-check {
+        color: #27ae60;
+        font-weight: bold;
+    }
+    
+    .feature-pending {
+        color: #95a5a6;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .stat-card {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="status-container">
+    <div class="status-header">
+        <h1>🚀 GSMartsol Plattform</h1>
+        <p>Projektstatus und Sprint-Übersicht</p>
+    </div>
+    
+    <div class="overall-progress">
+        <h2>Gesamtfortschritt</h2>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ sprint_status.progress }}%">
+                {{ sprint_status.progress }}%
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ sprint_status.completed_features }}</div>
+                <div class="stat-label">Features abgeschlossen</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ sprint_status.total_features }}</div>
+                <div class="stat-label">Features gesamt</div>
+            </div>
+        </div>
+    </div>
+    
+    <h2 style="margin: 2rem 0 1rem 0; color: #2c3e50;">Sprint-Übersicht</h2>
+    
+    {% for sprint in all_sprints %}
+    <div class="sprint-card {{ sprint.status }}">
+        <div class="sprint-header">
+            <div>
+                <div class="sprint-title">Sprint {{ sprint.number }}: {{ sprint.name }}</div>
+            </div>
+            <span class="sprint-status status-{{ sprint.status }}">
+                {% if sprint.status == 'completed' %}
+                    ✅ Abgeschlossen
+                {% elif sprint.status == 'in_progress' %}
+                    🔄 In Arbeit
+                {% else %}
+                    ⏳ Ausstehend
+                {% endif %}
+            </span>
+        </div>
+        
+        <ul class="features-list">
+            {% for feature in sprint.features %}
+            <li class="feature-item">
+                <span class="feature-check">
+                    {% if feature.completed %}
+                        ✅
+                    {% else %}
+                        ⏳
+                    {% endif %}
+                </span>
+                <span class="{% if feature.completed %}feature-check{% else %}feature-pending{% endif %}">
+                    {{ feature.name }}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

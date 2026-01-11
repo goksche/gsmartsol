@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}OTP-Verifizierung - GSMartsol Plattform{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <h2>OTP-Verifizierung</h2>
+        <p class="login-description">Geben Sie den OTP-Code ein, der an <strong>{{ email }}</strong> gesendet wurde.</p>
+        
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <form method="post" class="login-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="otp">OTP-Code</label>
+                <input 
+                    type="text" 
+                    id="otp" 
+                    name="otp" 
+                    required 
+                    autofocus
+                    placeholder="000000"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    class="form-control otp-input"
+                    inputmode="numeric"
+                >
+                <small class="form-text">6-stelliger numerischer Code</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                Anmelden
+            </button>
+        </form>
+        
+        <div class="login-footer">
+            <p>
+                <a href="{% url 'login_request_otp' %}" class="link">Neuen OTP-Code anfordern</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 2rem 0;
+    }
+    
+    .login-box {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        border-radius: 8px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    
+    .login-box h2 {
+        color: #fff;
+        margin-bottom: 0.5rem;
+    }
+    
+    .login-description {
+        color: #aaa;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .login-description strong {
+        color: #fff;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        color: #fff;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #444;
+        border-radius: 4px;
+        background: #2a2a2a;
+        color: #fff;
+        font-size: 1rem;
+        text-align: center;
+        letter-spacing: 0.5rem;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .otp-input {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #4a9eff;
+        box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.2);
+    }
+    
+    .form-text {
+        display: block;
+        color: #666;
+        font-size: 0.85rem;
+        margin-top: 0.5rem;
+    }
+    
+    .btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    
+    .btn-primary {
+        background: #4a9eff;
+        color: #fff;
+    }
+    
+    .btn-primary:hover {
+        background: #3a8eef;
+    }
+    
+    .btn-block {
+        width: 100%;
+    }
+    
+    .messages {
+        margin-bottom: 1.5rem;
+    }
+    
+    .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+    }
+    
+    .alert-error {
+        background: #4a1a1a;
+        border: 1px solid #8b2a2a;
+        color: #ff6b6b;
+    }
+    
+    .alert-success {
+        background: #1a4a1a;
+        border: 1px solid #2a8b2a;
+        color: #6bff6b;
+    }
+    
+    .alert-warning {
+        background: #4a4a1a;
+        border: 1px solid #8b8b2a;
+        color: #ffff6b;
+    }
+    
+    .login-footer {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+    
+    .login-footer p {
+        color: #666;
+        font-size: 0.85rem;
+    }
+    
+    .link {
+        color: #4a9eff;
+        text-decoration: none;
+    }
+    
+    .link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<script>
+    // Auto-submit nach 6 Ziffern
+    document.addEventListener('DOMContentLoaded', function() {
+        const otpInput = document.getElementById('otp');
+        if (otpInput) {
+            otpInput.addEventListener('input', function(e) {
+                // Nur Zahlen erlauben
+                e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                
+                // Auto-submit nach 6 Ziffern
+                if (e.target.value.length === 6) {
+                    // Optional: Auto-submit nach kurzer Verzögerung
+                    // setTimeout(() => e.target.closest('form').submit(), 500);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
