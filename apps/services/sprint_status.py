@@ -79,12 +79,12 @@ class SprintStatusService:
         {
             'number': 6,
             'name': 'Feedback-System - Backend & API',
-            'status': 'pending',
+            'status': 'completed',
             'features': [
-                {'name': 'Feedback-Model', 'completed': False},
-                {'name': 'Django REST Framework Setup', 'completed': False},
-                {'name': 'Feedback-API-Endpunkte', 'completed': False},
-                {'name': 'JWT-Authentifizierung für API', 'completed': False},
+                {'name': 'Feedback-Model', 'completed': True},
+                {'name': 'Django REST Framework Setup', 'completed': True},
+                {'name': 'Feedback-API-Endpunkte', 'completed': True},
+                {'name': 'JWT-Authentifizierung für API', 'completed': True},
             ]
         },
         {
@@ -163,4 +163,98 @@ class SprintStatusService:
             'total_features': total_features,
             'completed_features': completed_features,
             'overall_progress': int((completed_features / total_features) * 100) if total_features > 0 else 0,
+        }
+    
+    def get_generation_progress(self) -> Dict:
+        """
+        Berechnet den Generierungs-Fortschritt (55% Gesamtgewichtung).
+        Basierend auf abgeschlossenen Features aller Sprints.
+        """
+        total_features = sum(len(s['features']) for s in self.SPRINTS)
+        completed_features = sum(
+            sum(1 for f in s['features'] if f['completed'])
+            for s in self.SPRINTS
+        )
+        progress = int((completed_features / total_features) * 100) if total_features > 0 else 0
+        
+        return {
+            'progress': progress,
+            'completed_features': completed_features,
+            'total_features': total_features,
+            'weight': 55,  # 55% des Gesamtfortschritts
+        }
+    
+    def get_testing_progress(self) -> Dict:
+        """
+        Berechnet den Testing-Fortschritt (25% Gesamtgewichtung).
+        Wird später genauer definiert - für jetzt basierend auf Sprint-Status.
+        """
+        # Testing-Fortschritt wird später genauer definiert
+        # Für jetzt: Sprints mit Status 'completed' gelten als getestet
+        total_sprints = len(self.SPRINTS)
+        completed_sprints = sum(1 for s in self.SPRINTS if s['status'] == 'completed')
+        progress = int((completed_sprints / total_sprints) * 100) if total_sprints > 0 else 0
+        
+        return {
+            'progress': progress,
+            'completed_sprints': completed_sprints,
+            'total_sprints': total_sprints,
+            'weight': 25,  # 25% des Gesamtfortschritts
+        }
+    
+    def get_design_progress(self) -> Dict:
+        """
+        Berechnet den Design-Fortschritt (20% Gesamtgewichtung).
+        Wird später genauer definiert.
+        """
+        # Design-Fortschritt wird später genauer definiert
+        # Für jetzt: Startwert 0%
+        progress = 0
+        
+        return {
+            'progress': progress,
+            'weight': 20,  # 20% des Gesamtfortschritts
+        }
+    
+    def get_go_live_progress(self) -> Dict:
+        """
+        Berechnet den Go-Live-Fortschritt basierend auf gewichteten Fortschritten.
+        Abhängig von Generierung (55%), Testing (25%) und Design (20%).
+        """
+        generation = self.get_generation_progress()
+        testing = self.get_testing_progress()
+        design = self.get_design_progress()
+        
+        # Gewichtete Berechnung: Generierung * 0.55 + Testing * 0.25 + Design * 0.20
+        weighted_progress = (
+            generation['progress'] * (generation['weight'] / 100) +
+            testing['progress'] * (testing['weight'] / 100) +
+            design['progress'] * (design['weight'] / 100)
+        )
+        progress = int(weighted_progress)
+        
+        return {
+            'progress': progress,
+            'generation': generation['progress'],
+            'testing': testing['progress'],
+            'design': design['progress'],
+            'generation_weight': generation['weight'],
+            'testing_weight': testing['weight'],
+            'design_weight': design['weight'],
+        }
+    
+    def get_detailed_progress(self) -> Dict:
+        """
+        Gibt detaillierten Fortschritt mit allen Kategorien zurück.
+        """
+        generation = self.get_generation_progress()
+        testing = self.get_testing_progress()
+        design = self.get_design_progress()
+        go_live = self.get_go_live_progress()
+        
+        return {
+            'generation': generation,
+            'testing': testing,
+            'design': design,
+            'go_live': go_live,
         }

@@ -271,3 +271,27 @@ class WhitelistedEmailAdmin(admin.ModelAdmin):
         if not change:
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    """Admin-Interface für Feedback."""
+    list_display = ['app', 'user', 'category', 'rating', 'created_at']
+    list_filter = ['category', 'rating', 'created_at', 'app']
+    search_fields = ['comment', 'user__email', 'app__name']
+    readonly_fields = ['created_at', 'updated_at']
+    date_hierarchy = 'created_at'
+    
+    fieldsets = (
+        ('Feedback-Informationen', {
+            'fields': ('app', 'user', 'category', 'comment', 'rating')
+        }),
+        ('Zeitstempel', {
+            'fields': ('created_at', 'updated_at')
+        }),
+    )
+    
+    def get_queryset(self, request):
+        """Optimiert Abfragen für Feedback-Liste."""
+        qs = super().get_queryset(request)
+        return qs.select_related('app', 'user')

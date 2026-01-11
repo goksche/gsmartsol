@@ -162,6 +162,120 @@
         color: #7f8c8d;
         margin-top: 0.5rem;
     }
+    
+    .progress-categories {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .progress-category {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid #3498db;
+    }
+    
+    .progress-category.generation {
+        border-left-color: #3498db;
+    }
+    
+    .progress-category.testing {
+        border-left-color: #f39c12;
+    }
+    
+    .progress-category.design {
+        border-left-color: #9b59b6;
+    }
+    
+    .progress-category.go-live {
+        border-left-color: #27ae60;
+    }
+    
+    .category-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .category-title {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .category-weight {
+        font-size: 0.85rem;
+        color: #7f8c8d;
+        background: #ecf0f1;
+        padding: 0.2rem 0.6rem;
+        border-radius: 12px;
+    }
+    
+    .category-progress-bar {
+        background: #ecf0f1;
+        border-radius: 10px;
+        height: 25px;
+        overflow: hidden;
+        margin-top: 0.5rem;
+    }
+    
+    .category-progress-fill {
+        height: 100%;
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.85rem;
+    }
+    
+    .category-progress-fill.generation {
+        background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+    }
+    
+    .category-progress-fill.testing {
+        background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+    }
+    
+    .category-progress-fill.design {
+        background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%);
+    }
+    
+    .category-progress-fill.go-live {
+        background: linear-gradient(90deg, #27ae60 0%, #229954 100%);
+    }
+    
+    .design-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-left: 4px solid #9b59b6;
+    }
+    
+    .design-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .design-card-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    
+    .design-card-content {
+        color: #7f8c8d;
+        font-style: italic;
+    }
 </style>
 {% endblock %}
 
@@ -172,22 +286,75 @@
         <p>Projektstatus und Sprint-Übersicht</p>
     </div>
     
-    <div class="overall-progress">
-        <h2>Gesamtfortschritt</h2>
-        <div class="progress-bar">
-            <div class="progress-fill" style="width: {{ overall_progress.overall_progress }}%">
-                {{ overall_progress.overall_progress }}%
+    <div class="progress-categories">
+        <div class="progress-category generation">
+            <div class="category-header">
+                <div class="category-title">🔧 Generierung</div>
+                <span class="category-weight">{{ detailed_progress.generation.weight }}%</span>
+            </div>
+            <div class="category-progress-bar">
+                <div class="category-progress-fill generation" style="width: {{ detailed_progress.generation.progress }}%">
+                    {{ detailed_progress.generation.progress }}%
+                </div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #7f8c8d;">
+                {{ detailed_progress.generation.completed_features }} / {{ detailed_progress.generation.total_features }} Features
             </div>
         </div>
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">{{ overall_progress.completed_features }}</div>
-                <div class="stat-label">Features abgeschlossen</div>
+        
+        <div class="progress-category testing">
+            <div class="category-header">
+                <div class="category-title">✅ Testing</div>
+                <span class="category-weight">{{ detailed_progress.testing.weight }}%</span>
             </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ overall_progress.total_features }}</div>
-                <div class="stat-label">Features gesamt</div>
+            <div class="category-progress-bar">
+                <div class="category-progress-fill testing" style="width: {{ detailed_progress.testing.progress }}%">
+                    {{ detailed_progress.testing.progress }}%
+                </div>
             </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #7f8c8d;">
+                {{ detailed_progress.testing.completed_sprints }} / {{ detailed_progress.testing.total_sprints }} Sprints
+            </div>
+        </div>
+        
+        <div class="progress-category design">
+            <div class="category-header">
+                <div class="category-title">🎨 Design</div>
+                <span class="category-weight">{{ detailed_progress.design.weight }}%</span>
+            </div>
+            <div class="category-progress-bar">
+                <div class="category-progress-fill design" style="width: {{ detailed_progress.design.progress }}%">
+                    {{ detailed_progress.design.progress }}%
+                </div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #7f8c8d;">
+                Inhalt wird noch definiert
+            </div>
+        </div>
+        
+        <div class="progress-category go-live">
+            <div class="category-header">
+                <div class="category-title">🚀 Go-Live</div>
+            </div>
+            <div class="category-progress-bar">
+                <div class="category-progress-fill go-live" style="width: {{ detailed_progress.go_live.progress }}%">
+                    {{ detailed_progress.go_live.progress }}%
+                </div>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #7f8c8d;">
+                Gen {{ detailed_progress.go_live.generation }}% ({{ detailed_progress.go_live.generation_weight }}%) | 
+                Test {{ detailed_progress.go_live.testing }}% ({{ detailed_progress.go_live.testing_weight }}%) | 
+                Design {{ detailed_progress.go_live.design }}% ({{ detailed_progress.go_live.design_weight }}%)
+            </div>
+        </div>
+    </div>
+    
+    <div class="design-card">
+        <div class="design-card-header">
+            <div class="design-card-title">🎨 Design</div>
+        </div>
+        <div class="design-card-content">
+            Design-Inhalt wird noch definiert.
         </div>
     </div>
     
