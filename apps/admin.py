@@ -3,11 +3,12 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Permission
 from django.contrib import messages
 from django.utils import timezone
-from .models import User, App, WhitelistedEmail
+from .models import User, App, WhitelistedEmail, Feedback
 from .forms import AppAdminForm
 from .services.port_service import PortService
 from .services.docker_image_service import DockerImageService
 from .services.trivy_service import TrivyService
+from .services.container_management_service import ContainerManagementService
 
 
 @admin.register(User)
@@ -45,6 +46,7 @@ class AppAdmin(admin.ModelAdmin):
     list_filter = ['status', 'trivy_scan_status', 'created_at']
     search_fields = ['name', 'container_name', 'image_name']
     readonly_fields = ['created_at', 'updated_at', 'trivy_scan_result', 'trivy_scan_date']
+    actions = ['start_containers', 'stop_containers', 'update_container_status']
     
     fieldsets = (
         ('Grundinformationen', {
@@ -59,6 +61,10 @@ class AppAdmin(admin.ModelAdmin):
         }),
         ('Docker-Infrastruktur', {
             'fields': ('docker_network', 'volume_name')
+        }),
+        ('Resource Limits', {
+            'fields': ('cpu_limit', 'memory_limit_mb', 'disk_limit_gb'),
+            'description': 'Ressourcenlimits für den Container (Admin-konfigurierbar)'
         }),
         ('Trivy Scanning', {
             'fields': ('trivy_scan_status', 'trivy_scan_result', 'trivy_scan_date')
@@ -179,6 +185,68 @@ class AppAdmin(admin.ModelAdmin):
                 messages.error(request, f"Fehler beim Verarbeiten des Docker Images: {str(e)}")
                 obj.trivy_scan_status = 'failed'
                 obj.save(update_fields=['trivy_scan_status'])
+    
+    def start_containers(self, request, queryset):
+        """Startet Container für ausgewählte Apps."""
+        container_service = ContainerManagementService()
+        success_count = 0
+        error_count = 0
+        
+        for app in queryset:
+            if not app.image_name:
+                messages.warning(request, f"App '{app.name}' hat kein Docker Image konfiguriert")
+                error_count += 1
+                continue
+            
+            success, error_msg = container_service.start_container(app)
+            if success:
+                success_count += 1
+                messages.success(request, f"Container für '{app.name}' erfolgreich gestartet")
+            else:
+                error_count += 1
+                messages.error(request, f"Fehler beim Starten von '{app.name}': {error_msg}")
+        
+        if success_count > 0:
+            messages.success(request, f"{success_count} Container erfolgreich gestartet")
+        if error_count > 0:
+            messages.error(request, f"{error_count} Container konnten nicht gestartet werden")
+    
+    start_containers.short_description = "Starte Container für ausgewählte Apps"
+    
+    def stop_containers(self, request, queryset):
+        """Stoppt Container für ausgewählte Apps."""
+        container_service = ContainerManagementService()
+        success_count = 0
+        error_count = 0
+        
+        for app in queryset:
+            success, error_msg = container_service.stop_container(app)
+            if success:
+                success_count += 1
+                messages.success(request, f"Container für '{app.name}' erfolgreich gestoppt")
+            else:
+                error_count += 1
+                messages.error(request, f"Fehler beim Stoppen von '{app.name}': {error_msg}")
+        
+        if success_count > 0:
+            messages.success(request, f"{success_count} Container erfolgreich gestoppt")
+        if error_count > 0:
+            messages.error(request, f"{error_count} Container konnten nicht gestoppt werden")
+    
+    stop_containers.short_description = "Stoppe Container für ausgewählte Apps"
+    
+    def update_container_status(self, request, queryset):
+        """Aktualisiert Container-Status für ausgewählte Apps."""
+        container_service = ContainerManagementService()
+        updated_count = 0
+        
+        for app in queryset:
+            if container_service.update_container_status(app):
+                updated_count += 1
+        
+        messages.success(request, f"Status für {updated_count} Apps aktualisiert")
+    
+    update_container_status.short_description = "Aktualisiere Container-Status"
 
 
 @admin.register(WhitelistedEmail)

@@ -53,25 +53,27 @@ class SprintStatusService:
         {
             'number': 4,
             'name': 'Container-Management & Nginx Routing',
-            'status': 'pending',
+            'status': 'completed',
             'features': [
-                {'name': 'Docker Compose Generator', 'completed': False},
-                {'name': 'Container Lifecycle Management', 'completed': False},
-                {'name': 'Nginx-Konfiguration Generator', 'completed': False},
-                {'name': 'Container-Status-Tracking', 'completed': False},
-                {'name': 'Container-Isolation', 'completed': False},
+                {'name': 'Docker Compose Generator', 'completed': True},
+                {'name': 'Container Lifecycle Management', 'completed': True},
+                {'name': 'Nginx-Konfiguration Generator', 'completed': True},
+                {'name': 'Container-Status-Tracking', 'completed': True},
+                {'name': 'Container-Isolation', 'completed': True},
+                {'name': 'Resource Limits (CPU, RAM, Disk)', 'completed': True},
             ]
         },
         {
             'number': 5,
             'name': 'Dashboard - App-Übersicht & Status',
-            'status': 'pending',
+            'status': 'completed',
             'features': [
-                {'name': 'Dashboard-View', 'completed': False},
-                {'name': 'App-Kacheln UI', 'completed': False},
-                {'name': 'Container-Status-Anzeige', 'completed': False},
-                {'name': 'Basis-Metriken', 'completed': False},
-                {'name': 'Responsive Design', 'completed': False},
+                {'name': 'Dashboard-View', 'completed': True},
+                {'name': 'App-Kacheln UI', 'completed': True},
+                {'name': 'Container-Status-Anzeige', 'completed': True},
+                {'name': 'Basis-Metriken', 'completed': True},
+                {'name': 'Responsive Design', 'completed': True},
+                {'name': 'Projektstatus-Integration', 'completed': True},
             ]
         },
         {

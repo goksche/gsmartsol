@@ -1,0 +1,476 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - GSmartSolutions Plattform{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Dashboard Container */
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+    
+    /* Dunkles Design */
+    body.dashboard-page {
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+    
+    /* Header */
+    .dashboard-header {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+    }
+    
+    .dashboard-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+    
+    .dashboard-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 1.1rem;
+    }
+    
+    /* Projektstatus-Sektion */
+    .project-status-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .project-status-section h2 {
+        margin: 0 0 1rem 0;
+        color: #fff;
+        font-size: 1.3rem;
+    }
+    
+    .progress-bar {
+        background: #1a1a1a;
+        border-radius: 10px;
+        height: 30px;
+        overflow: hidden;
+        margin: 1rem 0;
+        border: 1px solid #333;
+    }
+    
+    .progress-fill {
+        background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
+        height: 100%;
+        transition: width 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 0.9rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .stat-card {
+        background: #1a1a1a;
+        padding: 1rem;
+        border-radius: 8px;
+        text-align: center;
+        border: 1px solid #333;
+    }
+    
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #2ecc71;
+    }
+    
+    .stat-label {
+        font-size: 0.85rem;
+        color: #aaa;
+        margin-top: 0.5rem;
+    }
+    
+    /* Apps Grid */
+    .apps-section {
+        margin-top: 2rem;
+    }
+    
+    .apps-section h2 {
+        color: #fff;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .apps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* App Kachel */
+    .app-card {
+        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #333;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .app-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    
+    .app-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+    }
+    
+    .app-card.running::before {
+        background: linear-gradient(90deg, #2ecc71, #27ae60);
+    }
+    
+    .app-card.stopped::before {
+        background: linear-gradient(90deg, #95a5a6, #7f8c8d);
+    }
+    
+    .app-card.error::before {
+        background: linear-gradient(90deg, #e74c3c, #c0392b);
+    }
+    
+    .app-card.starting::before {
+        background: linear-gradient(90deg, #f39c12, #e67e22);
+    }
+    
+    .app-card.stopping::before {
+        background: linear-gradient(90deg, #f39c12, #e67e22);
+    }
+    
+    .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+    
+    .app-title {
+        font-size: 1.4rem;
+        font-weight: bold;
+        color: #fff;
+        margin: 0;
+    }
+    
+    .app-status-badge {
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    
+    .status-running {
+        background: #27ae60;
+        color: white;
+    }
+    
+    .status-stopped {
+        background: #7f8c8d;
+        color: white;
+    }
+    
+    .status-error {
+        background: #e74c3c;
+        color: white;
+    }
+    
+    .status-starting {
+        background: #f39c12;
+        color: white;
+    }
+    
+    .status-stopping {
+        background: #f39c12;
+        color: white;
+    }
+    
+    .app-description {
+        color: #aaa;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        min-height: 2.5rem;
+    }
+    
+    .app-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #333;
+    }
+    
+    .metric-item {
+        background: rgba(0,0,0,0.2);
+        padding: 0.75rem;
+        border-radius: 6px;
+        text-align: center;
+    }
+    
+    .metric-label {
+        font-size: 0.75rem;
+        color: #aaa;
+        margin-bottom: 0.25rem;
+    }
+    
+    .metric-value {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #2ecc71;
+    }
+    
+    .metric-value.none {
+        color: #7f8c8d;
+    }
+    
+    .app-footer {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .app-link {
+        color: #3498db;
+        text-decoration: none;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .app-link:hover {
+        color: #2980b9;
+        text-decoration: underline;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: #7f8c8d;
+    }
+    
+    .empty-state h3 {
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+        color: #aaa;
+    }
+    
+    .empty-state p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        background: #3498db;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: background 0.2s;
+    }
+    
+    .btn:hover {
+        background: #2980b9;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .apps-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .app-metrics {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Messages */
+    .messages {
+        max-width: 1400px;
+        margin: 1rem auto;
+        padding: 0 20px;
+    }
+    
+    .message {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    
+    .message-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .message-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .message-warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+    
+    .message-info {
+        background: #d1ecf1;
+        color: #0c5460;
+        border: 1px solid #bee5eb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>📊 Dashboard</h1>
+        <p>App-Übersicht und Status-Anzeige</p>
+    </div>
+    
+    <!-- Projektstatus-Sektion -->
+    <div class="project-status-section">
+        <h2>Projektstatus</h2>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ overall_progress.overall_progress }}%">
+                {{ overall_progress.overall_progress }}%
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ overall_progress.completed_sprints }}</div>
+                <div class="stat-label">Abgeschlossene Sprints</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ overall_progress.completed_features }}</div>
+                <div class="stat-label">Features abgeschlossen</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ overall_progress.total_features }}</div>
+                <div class="stat-label">Features gesamt</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Apps-Sektion -->
+    <div class="apps-section">
+        <h2>Apps</h2>
+        
+        {% if apps %}
+            <div class="apps-grid">
+                {% for item in apps %}
+                    {% with app=item.app metrics=item.metrics %}
+                    <div class="app-card {{ app.status }}">
+                        <div class="app-header">
+                            <h3 class="app-title">{{ app.name }}</h3>
+                            <span class="app-status-badge status-{{ app.status }}">
+                                {% if app.status == 'running' %}
+                                    ● Läuft
+                                {% elif app.status == 'stopped' %}
+                                    ○ Gestoppt
+                                {% elif app.status == 'error' %}
+                                    ✕ Fehler
+                                {% elif app.status == 'starting' %}
+                                    ⏳ Startet
+                                {% elif app.status == 'stopping' %}
+                                    ⏳ Stoppt
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        {% if app.description %}
+                            <p class="app-description">{{ app.description|truncatewords:15 }}</p>
+                        {% else %}
+                            <p class="app-description" style="color: #666;">Keine Beschreibung</p>
+                        {% endif %}
+                        
+                        <div class="app-metrics">
+                            <div class="metric-item">
+                                <div class="metric-label">Container</div>
+                                <div class="metric-value {% if metrics.container_exists %}{% else %}none{% endif %}">
+                                    {% if metrics.container_exists %}✓{% else %}✗{% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">Zugänglich</div>
+                                <div class="metric-value {% if metrics.accessibility %}{% else %}none{% endif %}">
+                                    {% if metrics.accessibility %}✓{% else %}✗{% endif %}
+                                </div>
+                            </div>
+                            {% if metrics.uptime %}
+                                <div class="metric-item" style="grid-column: 1 / -1;">
+                                    <div class="metric-label">Uptime</div>
+                                    <div class="metric-value">{{ metrics.uptime }}</div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="app-footer">
+                            <div style="font-size: 0.85rem; color: #aaa;">
+                                Port: {{ app.port }}
+                            </div>
+                            {% if app.status == 'running' %}
+                                <a href="http://gsmartsol.ch/App-{{ app.id }}" class="app-link" target="_blank">
+                                    Öffnen →
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>Keine Apps vorhanden</h3>
+                <p>Es wurden noch keine Apps erstellt oder Sie haben keine Berechtigung, Apps anzuzeigen.</p>
+                {% if is_admin %}
+                    <a href="{% url 'admin:apps_app_add' %}" class="btn">App erstellen</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

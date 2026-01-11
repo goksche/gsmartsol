@@ -103,6 +103,28 @@ class App(models.Model):
     docker_network = models.CharField(max_length=255, blank=True, verbose_name='Docker Network')
     volume_name = models.CharField(max_length=255, blank=True, verbose_name='Volume Name')
     
+    # Resource Limits (Admin-konfigurierbar)
+    cpu_limit = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=1.0,
+        validators=[MinValueValidator(0.1)],
+        verbose_name='CPU Limit',
+        help_text='CPU-Limit in Cores (z.B. 1.0 = 1 Core, 0.5 = halber Core)'
+    )
+    memory_limit_mb = models.IntegerField(
+        default=512,
+        validators=[MinValueValidator(64)],
+        verbose_name='Memory Limit (MB)',
+        help_text='Speicherlimit in Megabyte'
+    )
+    disk_limit_gb = models.IntegerField(
+        default=10,
+        validators=[MinValueValidator(1)],
+        verbose_name='Disk Limit (GB)',
+        help_text='Speicherplatzlimit in Gigabyte'
+    )
+    
     # Docker Image Upload
     docker_image_file = models.FileField(
         upload_to='docker_images/',
@@ -188,3 +210,69 @@ class WhitelistedEmail(models.Model):
     def is_email_whitelisted(cls, email):
         """Prüft ob eine E-Mail-Adresse whitelisted ist."""
         return cls.objects.filter(email__iexact=email, is_active=True).exists()
+
+
+class Feedback(models.Model):
+    """
+    Model für Feedback von Benutzern zu Apps.
+    """
+    CATEGORY_BUG = 'bug_report'
+    CATEGORY_IMPROVEMENT = 'improvement'
+    CATEGORY_DESIGN = 'design'
+    CATEGORY_RATING = 'rating'
+    
+    CATEGORY_CHOICES = [
+        (CATEGORY_BUG, 'Bug-Report'),
+        (CATEGORY_IMPROVEMENT, 'Verbesserung'),
+        (CATEGORY_DESIGN, 'Design'),
+        (CATEGORY_RATING, 'Bewertung'),
+    ]
+    
+    app = models.ForeignKey(
+        App,
+        on_delete=models.CASCADE,
+        related_name='feedbacks',
+        verbose_name='App'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='feedbacks',
+        verbose_name='Benutzer'
+    )
+    category = models.CharField(
+        max_length=30,
+        choices=CATEGORY_CHOICES,
+        default=CATEGORY_RATING,
+        verbose_name='Kategorie'
+    )
+    comment = models.TextField(verbose_name='Kommentar')
+    rating = models.IntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        null=True,
+        blank=True,
+        verbose_name='Sterne-Bewertung',
+        help_text='Bewertung von 1 bis 5 Sternen'
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Erstellt am')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Aktualisiert am')
+    
+    class Meta:
+        verbose_name = 'Feedback'
+        verbose_name_plural = 'Feedbacks'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['app', 'created_at']),
+            models.Index(fields=['user', 'created_at']),
+            models.Index(fields=['category']),
+        ]
+    
+    def __str__(self):
+        return f"Feedback für {self.app.name} von {self.user.email} ({self.category})"
+    
+    def clean(self):
+        """Validierung: Rating ist optional, aber wenn vorhanden muss es zwischen 1-5 sein."""
+        super().clean()
+        if self.rating is not None:
+            if self.rating < 1 or self.rating > 5:
+                raise ValidationError({'rating': 'Bewertung muss zwischen 1 und 5 Sternen liegen.'})
