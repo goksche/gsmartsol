@@ -85,3 +85,49 @@ class SSHService:
     def __exit__(self, exc_type, exc_val, exc_tb):
         """Context Manager Exit."""
         self.close()
+    
+    def upload_file(self, local_path: str, remote_path: str) -> Tuple[bool, str]:
+        """
+        Lädt eine Datei per SFTP auf den Server hoch.
+        
+        Args:
+            local_path: Lokaler Dateipfad
+            remote_path: Remote-Pfad auf dem Server
+            
+        Returns:
+            Tuple (success, error_message)
+        """
+        if not self.client:
+            if not self.connect():
+                return False, "SSH-Verbindung fehlgeschlagen"
+        
+        try:
+            sftp = self.client.open_sftp()
+            sftp.put(local_path, remote_path)
+            sftp.close()
+            return True, ""
+        except Exception as e:
+            return False, str(e)
+    
+    def download_file(self, remote_path: str, local_path: str) -> Tuple[bool, str]:
+        """
+        Lädt eine Datei per SFTP vom Server herunter.
+        
+        Args:
+            remote_path: Remote-Pfad auf dem Server
+            local_path: Lokaler Zielpfad
+            
+        Returns:
+            Tuple (success, error_message)
+        """
+        if not self.client:
+            if not self.connect():
+                return False, "SSH-Verbindung fehlgeschlagen"
+        
+        try:
+            sftp = self.client.open_sftp()
+            sftp.get(remote_path, local_path)
+            sftp.close()
+            return True, ""
+        except Exception as e:
+            return False, str(e)

@@ -1,4 +1,4 @@
-# GSMartsol Plattform
+# GSmartSolutions Plattform
 
 Docker-basierte Web-App-Testplattform mit Django, PostgreSQL, Nginx und Feedback-System.
 

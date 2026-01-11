@@ -1,5 +1,9 @@
 FROM python:3.11-slim
 
+# Set UTF-8 locale
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
 WORKDIR /app
 
 # System dependencies

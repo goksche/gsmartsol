@@ -1,6 +1,9 @@
 ---
 name: GSMartsol Plattform - 8 Sprint Plan
 overview: Umsetzung einer Docker-basierten Web-App-Testplattform mit Django, PostgreSQL, Nginx und Feedback-System in 8 Sprints mit inkrementeller Entwicklung und umfassenden Tests.
+version: 0.3.0
+current_release: v0.3.0 (2025-01)
+release_date: 2024-12-XX
 todos:
   - id: sprint1-infrastructure
     content: "Sprint 1: Django Setup, Docker-Compose, PostgreSQL, Basis-Models, Admin-Interface"
@@ -50,9 +53,22 @@ Die Plattform wird in 8 Sprints umgesetzt, wobei jeder Sprint Tests (Unit + Inte
 
 **Wichtig:** Nach jedem Sprint wird der Projektstatus auf der Homepage (`/`) aktualisiert, um den aktuellen Fortschritt zu visualisieren. Später (ab Sprint 5) wird der Projektstatus auch im Dashboard angezeigt.
 
-## Sprint 1: Basis-Infrastruktur & Django Setup
+### Todo-Übersicht
+
+- ✅ **Sprint 1:** Django Setup, Docker-Compose, PostgreSQL, Basis-Models, Admin-Interface (completed)
+- ✅ **Sprint 2:** OTP-System, E-Mail-Whitelist, Login, Rollen-System (completed - v0.1.0)
+- ⏳ **Sprint 3:** App-Upload, Trivy-Scanning, Port-Management, Docker Image Loading (pending)
+- ⏳ **Sprint 4:** Container-Management, Nginx-Routing, Isolation, Resource Limits (pending)
+- ⏳ **Sprint 5:** Dashboard mit App-Kacheln, Status-Anzeige, moderne UI (pending)
+- ⏳ **Sprint 6:** Feedback-Model, REST-API, JWT-Authentifizierung (pending)
+- ⏳ **Sprint 7:** JavaScript-Widget, schwebender Button, API-Integration (pending)
+- ⏳ **Sprint 8:** Feedback-Verwaltung, Auswertungen, Trivy-Cronjob, Finalisierung (pending)
+
+## Sprint 1: Basis-Infrastruktur & Django Setup ✅ (Version 0.1.0)
 
 **Ziel:** Grundlegende Infrastruktur und Django-Projekt aufsetzen
+
+**Status:** ✅ Abgeschlossen (v0.1.0 Release)
 
 **Aufgaben:**
 
@@ -94,32 +110,55 @@ Die Plattform wird in 8 Sprints umgesetzt, wobei jeder Sprint Tests (Unit + Inte
 
 ---
 
-## Sprint 2: Benutzerverwaltung & OTP-System
+## Sprint 2: Benutzerverwaltung & OTP-System ✅ (Version 0.1.0)
 
 **Ziel:** Authentifizierung und Benutzerverwaltung implementieren
 
+**Status:** ✅ Abgeschlossen (v0.1.0 Release)
+
 **Aufgaben:**
 
-- Django-OTP Integration (django-otp package)
-- OTP-Versand per SMTP konfigurieren
-- E-Mail-Whitelist System (Model: WhitelistedEmail)
-- Login-View mit OTP-Eingabe
-- Session-Management (JWT in Cookie)
-- Rollen-System (Admin, Benutzer) mit Django Permissions
-- Benutzerverwaltung im Admin-Interface
+- ✅ Eigene OTP-Service-Implementierung (statt django-otp package) - `apps/services/otp_service.py`
+- ✅ OTP-Versand per SMTP über Django E-Mail-System konfiguriert
+- ✅ E-Mail-Whitelist System (Model: WhitelistedEmail)
+- ✅ Login-Views mit OTP-Eingabe (`/login/`, `/login/verify/`)
+- ✅ Session-Management mit Django Sessions (statt JWT in Cookie für Web-App)
+- ✅ Rollen-System (Admin, Benutzer) mit Django Permissions (is_staff, is_superuser)
+- ✅ Benutzerverwaltung im Admin-Interface
+- ✅ Logout-Funktionalität
+
+**Implementierungsdetails:**
+
+- **OTP-Service:**
+  - OTP-Generierung (6-stellig, numerisch)
+  - OTP-Gültigkeit: 10 Minuten
+  - Rate-Limiting: Max 3 Versuche pro OTP
+  - Cache-basierte OTP-Speicherung (Django Cache)
+  
+- **Login-Flow:**
+  1. E-Mail-Eingabe (`/login/`) - Prüft Whitelist
+  2. OTP-Versand per E-Mail
+  3. OTP-Eingabe (`/login/verify/`) - Validiert OTP
+  4. Session-Erstellung und Redirect
 
 **Tests:**
 
-- Unit Tests: OTP-Generierung, E-Mail-Versand (Mock), Whitelist-Validierung
-- Integration Tests: Login-Flow, OTP-Validierung, Session-Management
-- E2E Tests: Kompletter Login-Prozess, Rollen-basierte Zugriffe
-- Regression: Admin-Interface weiterhin erreichbar
+- ✅ Unit Tests: OTP-Service, OTP-Generierung, OTP-Validierung, Whitelist-Validierung, User-Rollen
+- ✅ Integration Tests: Login-Flow, OTP-Validierung, Session-Management
+- ✅ E2E Tests: Kompletter OTP-Login-Prozess, Rollen-basierte Zugriffe
+- ✅ Regression: Admin-Interface weiterhin erreichbar
 
 **Deliverables:**
 
-- Funktionsfähiges OTP-Login-System
-- Benutzerverwaltung mit Rollen
-- E-Mail-Whitelist-Verwaltung
+- ✅ Funktionsfähiges OTP-Login-System
+- ✅ Benutzerverwaltung mit Rollen
+- ✅ E-Mail-Whitelist-Verwaltung
+- ✅ Login-Templates (`templates/auth/login.html`, `templates/auth/login_verify.html`)
+
+**Release-Information:**
+
+- **Version:** 0.1.0 (v0.1) - Initial release with OTP authentication, user management, and deployment infrastructure
+- **Version:** 0.3.0 (v0.3) - E-Mail-Versand funktionsfähig, OTP-Verifizierungsfehler behoben, SSL-Zertifikatsprobleme gelöst
 
 ---
 
@@ -349,10 +388,15 @@ Die Plattform wird in 8 Sprints umgesetzt, wobei jeder Sprint Tests (Unit + Inte
 
 - Trivy-Scanning beim Upload + täglich (auf Server via SSH)
 - Container-Isolation (separate Networks)
-- JWT-Authentifizierung
+- OTP-basierte Authentifizierung (aktuell: Django Sessions)
+- JWT-Authentifizierung (geplant für Sprint 6 - API)
 - Resource Limits pro Container
+- E-Mail-Whitelist-System für Zugriffskontrolle
+- Rate-Limiting für OTP-Versand und -Validierung
 
 ### Deployment & Server-Management
+
+**WICHTIG:** Alle Code-Änderungen müssen IMMER direkt auf dem Server deployed werden (über `deploy/deploy.sh` oder SSH-Befehle), nicht nur lokal implementiert. Das Deployment erfolgt direkt nach der Implementierung.
 
 - **SSH-basierte Operationen:**
 - Nginx-Konfiguration Updates (Config-Dateien per SCP hochladen, Reload via SSH)
@@ -380,3 +424,73 @@ Die Plattform wird in 8 Sprints umgesetzt, wobei jeder Sprint Tests (Unit + Inte
 - Regressionstests bestanden
 - Code-Review (falls Team vorhanden)
 - Dokumentation aktualisiert
+
+---
+
+## Release-Informationen
+
+### Version 0.3.0 (v0.3) - 2025-01-11
+
+**Status:** ✅ Released
+
+**Enthaltene Sprints:**
+- Sprint 1: Basis-Infrastruktur & Django Setup ✅
+- Sprint 2: Benutzerverwaltung & OTP-System ✅
+
+**Hauptfeatures:**
+- Django-Projekt mit PostgreSQL-Verbindung
+- Docker-Compose Setup für lokale Entwicklung
+- Deployment-Skripte für SSH-basiertes Deployment
+- OTP-basiertes Authentifizierungssystem
+- E-Mail-Whitelist-Verwaltung
+- Rollen-System mit Django Permissions
+- Umfassendes Test-Suite (Unit, Integration, E2E)
+- Homepage mit Sprint-Status-Tracking
+- **E-Mail-Versand über SMTP funktionsfähig (smtp.gsmartsol.ch)**
+- **SSL-Zertifikatsprobleme gelöst (unverifizierter Context)**
+- **OTP-Verifizierungsfehler behoben (cache.ttl() Problem)**
+
+**Bugfixes:**
+- Behoben: `AttributeError: 'LocMemCache' object has no attribute 'ttl'` in OTP-Verifizierung
+- Behoben: SSL-Zertifikatsfehler beim E-Mail-Versand
+- Behoben: E-Mail-Authentifizierung funktioniert jetzt korrekt
+
+**Versionsinformationen:**
+- Versionsnummer: `__version__ = '0.3.0'` in `gsmartsol/__init__.py`
+- Git Tag: `v0.3`
+- Changelog: Aktualisiert in `CHANGELOG.md`
+
+**Technische Stack:**
+- Django 5.0+
+- PostgreSQL 16
+- Python 3.11
+- Docker Compose 3.8
+- Nginx
+
+**Nächste Version (geplant):**
+- Version 0.4.0: Sprint 3 - App-Upload & Docker Image Management
+
+---
+
+### Version 0.1.0 (v0.1) - 2024-12-XX
+
+**Status:** ✅ Released
+
+**Enthaltene Sprints:**
+- Sprint 1: Basis-Infrastruktur & Django Setup ✅
+- Sprint 2: Benutzerverwaltung & OTP-System ✅
+
+**Hauptfeatures:**
+- Django-Projekt mit PostgreSQL-Verbindung
+- Docker-Compose Setup für lokale Entwicklung
+- Deployment-Skripte für SSH-basiertes Deployment
+- OTP-basiertes Authentifizierungssystem
+- E-Mail-Whitelist-Verwaltung
+- Rollen-System mit Django Permissions
+- Umfassendes Test-Suite (Unit, Integration, E2E)
+- Homepage mit Sprint-Status-Tracking
+
+**Versionsinformationen:**
+- Versionsnummer: `__version__ = '0.1.0'` in `gsmartsol/__init__.py`
+- Git Tag: `v0.1`
+- Changelog: Aktualisiert in `CHANGELOG.md`

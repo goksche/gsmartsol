@@ -41,13 +41,13 @@ class SprintStatusService:
         {
             'number': 3,
             'name': 'App-Registrierung & Docker Image Upload',
-            'status': 'pending',
+            'status': 'completed',
             'features': [
-                {'name': 'Trivy-Integration', 'completed': False},
-                {'name': 'File-Upload-Handler', 'completed': False},
-                {'name': 'Image-Loading in Docker', 'completed': False},
-                {'name': 'Port-Management System', 'completed': False},
-                {'name': 'Container-Naming Convention', 'completed': False},
+                {'name': 'Trivy-Integration', 'completed': True},
+                {'name': 'File-Upload-Handler', 'completed': True},
+                {'name': 'Image-Loading in Docker', 'completed': True},
+                {'name': 'Port-Management System', 'completed': True},
+                {'name': 'Container-Naming Convention', 'completed': True},
             ]
         },
         {

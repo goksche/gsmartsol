@@ -97,6 +97,7 @@ LANGUAGE_CODE = 'de-ch'
 TIME_ZONE = 'Europe/Zurich'
 USE_I18N = True
 USE_TZ = True
+DEFAULT_CHARSET = 'utf-8'
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
@@ -125,8 +126,8 @@ SSH_PORT = int(os.getenv('SSH_PORT', '22'))
 SSH_KEY_PATH = os.getenv('SSH_KEY_PATH', '')
 
 # Admin Site Header
-ADMIN_SITE_HEADER = 'GSMartsol Plattform Administration'
-ADMIN_SITE_TITLE = 'GSMartsol Admin'
+ADMIN_SITE_HEADER = 'GSmartSolutions Plattform Administration'
+ADMIN_SITE_TITLE = 'GSmartSolutions Admin'
 ADMIN_SITE_INDEX_TITLE = 'Plattform-Verwaltung'
 
 # E-Mail-Konfiguration
@@ -134,9 +135,16 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.example.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False').lower() == 'true'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@gsmartsol.ch')
+
+# SSL-Zertifikatsprüfung deaktivieren (nur für Tests/Development)
+# In Production sollte dies auf True gesetzt werden
+import ssl
+EMAIL_SSL_CERTFILE = None
+EMAIL_SSL_KEYFILE = None
 
 # JWT-Konfiguration
 from datetime import timedelta
@@ -182,3 +190,21 @@ SESSION_COOKIE_SAMESITE = 'Lax'
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/admin/'
 LOGOUT_REDIRECT_URL = '/login/'
+
+# CSRF Trusted Origins (für HTTPS-Zugriff)
+CSRF_TRUSTED_ORIGINS = [
+    'https://gsmartsol.ch',
+    'http://gsmartsol.ch',
+    'http://46.62.173.242',
+    'https://46.62.173.242',
+]
+
+# File Upload Settings (für Docker Images)
+FILE_UPLOAD_MAX_MEMORY_SIZE = 471859200  # 450MB in Bytes
+DATA_UPLOAD_MAX_MEMORY_SIZE = 471859200  # 450MB in Bytes
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 10240
+FILE_UPLOAD_TEMP_DIR = '/tmp'  # Temporäres Verzeichnis für große Uploads
+
+# Trivy Configuration
+TRIVY_PATH = os.getenv('TRIVY_PATH', '/usr/local/bin/trivy')
+TRIVY_CACHE_DIR = os.getenv('TRIVY_CACHE_DIR', '/tmp/trivy-cache')

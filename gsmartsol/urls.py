@@ -13,6 +13,9 @@ admin.site.site_header = settings.ADMIN_SITE_HEADER
 admin.site.site_title = settings.ADMIN_SITE_TITLE
 admin.site.index_title = settings.ADMIN_SITE_INDEX_TITLE
 
+# Überschreibe Admin-Login-View, um OTP-Login zu verwenden
+admin.site.login = login_request_otp
+
 urlpatterns = [
     path('', home, name='home'),
     path('admin/', admin.site.urls),

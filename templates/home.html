@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}GSMartsol Plattform - Projektstatus{% endblock %}
+{% block title %}GSmartSolutions Plattform - Projektstatus{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -168,24 +168,24 @@
 {% block content %}
 <div class="status-container">
     <div class="status-header">
-        <h1>🚀 GSMartsol Plattform</h1>
+        <h1>🚀 GSmartSolutions Plattform</h1>
         <p>Projektstatus und Sprint-Übersicht</p>
     </div>
     
     <div class="overall-progress">
         <h2>Gesamtfortschritt</h2>
         <div class="progress-bar">
-            <div class="progress-fill" style="width: {{ sprint_status.progress }}%">
-                {{ sprint_status.progress }}%
+            <div class="progress-fill" style="width: {{ overall_progress.overall_progress }}%">
+                {{ overall_progress.overall_progress }}%
             </div>
         </div>
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-value">{{ sprint_status.completed_features }}</div>
+                <div class="stat-value">{{ overall_progress.completed_features }}</div>
                 <div class="stat-label">Features abgeschlossen</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">{{ sprint_status.total_features }}</div>
+                <div class="stat-value">{{ overall_progress.total_features }}</div>
                 <div class="stat-label">Features gesamt</div>
             </div>
         </div>

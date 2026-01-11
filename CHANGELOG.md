@@ -5,7 +5,67 @@ Alle nennenswerten Änderungen an diesem Projekt werden in dieser Datei dokument
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt hält sich an [Semantic Versioning](https://semver.org/lang/de/).
 
-## [0.1.0] - 2024-12-XX
+## [Unreleased]
+
+### Hinzugefügt - Sprint 3: App-Registrierung & Docker Image Upload
+
+#### App-Upload & Docker Image Management
+- ✅ Docker Image Upload-Funktionalität im Admin-Interface
+- ✅ File-Upload-Handler für Docker Images (max. 450MB, tar/tar.gz)
+- ✅ Automatisches Image-Loading in Docker (`docker load`)
+- ✅ Container-Naming Convention (gsmartsol-app-{id})
+- ✅ Automatische Port-Zuweisung (8000-65535)
+- ✅ Port-Kollisionsprüfung
+
+#### Trivy Vulnerability Scanning
+- ✅ Trivy-Integration für Docker Image-Scanning
+- ✅ Automatisches Scanning beim Upload
+- ✅ Scan-Ergebnisse mit Schweregrad-Kategorisierung (CRITICAL, HIGH, MEDIUM, LOW)
+- ✅ Scan-Status-Tracking im App-Model
+- ✅ JSON-Speicherung von Scan-Ergebnissen
+
+#### Services
+- ✅ Port Service (`apps/services/port_service.py`)
+  - Automatische Port-Zuweisung
+  - Port-Verfügbarkeitsprüfung
+  - Kollisionsprüfung
+- ✅ Docker Image Service (`apps/services/docker_image_service.py`)
+  - Datei-Validierung
+  - Upload auf Server via SFTP
+  - Docker Image Loading
+  - Label-Extraktion
+- ✅ Trivy Service (`apps/services/trivy_service.py`)
+  - Vulnerability-Scanning von tar-Dateien
+  - Scanning von Docker Image-Namen
+  - JSON-Parsing der Ergebnisse
+- ✅ SSH Service erweitert
+  - SFTP-Unterstützung für Datei-Uploads
+
+#### Models
+- ✅ App-Model erweitert:
+  - `docker_image_file`: FileField für Image-Upload
+  - `trivy_scan_status`: Scan-Status-Tracking
+  - `trivy_scan_result`: JSONField für Scan-Ergebnisse
+  - `trivy_scan_date`: Zeitstempel des Scans
+
+#### Admin Interface
+- ✅ App-Admin erweitert mit Docker Image Upload
+- ✅ Automatische Verarbeitung: Upload → Scan → Load
+- ✅ Trivy-Scan-Ergebnisse im Admin-Interface anzeigbar
+- ✅ App-Form mit Validierung
+
+#### Settings
+- ✅ File-Upload-Größenlimits (450MB)
+- ✅ Trivy-Konfiguration (Pfad, Cache-Verzeichnis)
+
+#### Tests
+- ✅ Unit Tests für Port-Service
+- ✅ Integration Tests für App-Upload
+
+#### Dokumentation & Skripte
+- ✅ Trivy-Installations-Script (`install_trivy.sh`)
+
+## [0.1.0] - 2026-01-XX
 
 ### Hinzugefügt - Sprint 2: Benutzerverwaltung & OTP-System
 

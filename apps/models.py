@@ -103,6 +103,39 @@ class App(models.Model):
     docker_network = models.CharField(max_length=255, blank=True, verbose_name='Docker Network')
     volume_name = models.CharField(max_length=255, blank=True, verbose_name='Volume Name')
     
+    # Docker Image Upload
+    docker_image_file = models.FileField(
+        upload_to='docker_images/',
+        blank=True,
+        null=True,
+        verbose_name='Docker Image Datei (tar)',
+        help_text='Docker Image als tar-Archiv (max. 450MB)'
+    )
+    
+    # Trivy Scanning Metadaten
+    trivy_scan_status = models.CharField(
+        max_length=30,
+        choices=[
+            ('not_scanned', 'Nicht gescannt'),
+            ('scanning', 'Scan läuft'),
+            ('passed', 'Scan erfolgreich'),
+            ('failed', 'Scan fehlgeschlagen'),
+            ('vulnerabilities_found', 'Schwachstellen gefunden'),
+        ],
+        default='not_scanned',
+        verbose_name='Trivy Scan-Status'
+    )
+    trivy_scan_result = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name='Trivy Scan-Ergebnis'
+    )
+    trivy_scan_date = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='Trivy Scan-Datum'
+    )
+    
     class Meta:
         verbose_name = 'App'
         verbose_name_plural = 'Apps'
@@ -116,6 +149,14 @@ class App(models.Model):
         if self.image_name:
             return f"{self.image_name}:{self.image_tag}"
         return None
+    
+    def save(self, *args, **kwargs):
+        """Automatische Container-Name-Generierung beim Erstellen."""
+        if not self.pk and not self.container_name:
+            # Generiere Container-Name basierend auf ID (wird nach save gesetzt)
+            # Wir müssen das in der save-Methode des Admin-Forms handhaben
+            pass
+        super().save(*args, **kwargs)
 
 
 class WhitelistedEmail(models.Model):

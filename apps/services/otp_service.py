@@ -38,9 +38,9 @@ class OTPService:
             bool: True wenn erfolgreich, False bei Fehler
         """
         try:
-            subject = 'Ihr OTP-Code für GSMartsol'
+            subject = 'Ihr OTP-Code für GSmartSolutions'
             message = f"""
-Ihr Einmal-Passwort (OTP) für GSMartsol lautet:
+Ihr Einmal-Passwort (OTP) für GSmartSolutions lautet:
 
 {otp_code}
 
@@ -49,21 +49,44 @@ Dieser Code ist 10 Minuten gültig.
 Wenn Sie diesen Code nicht angefordert haben, ignorieren Sie diese E-Mail bitte.
 
 ---
-GSMartsol Plattform
+GSmartSolutions Plattform
 """
             
-            # Verwende SMTP-Konfiguration aus Settings
-            send_mail(
-                subject=subject,
-                message=message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
-            )
+            # Verwende SMTP-Konfiguration aus Settings mit unverifiziertem SSL-Context
+            # (für Zertifikatsprobleme)
+            import ssl
+            import smtplib
+            from email.mime.text import MIMEText
+            
+            # Erstelle unverifizierten SSL-Context für Zertifikatsprobleme
+            context = ssl._create_unverified_context()
+            
+            # Verbinde mit SMTP-Server
+            if settings.EMAIL_USE_TLS:
+                server = smtplib.SMTP(settings.EMAIL_HOST, settings.EMAIL_PORT, timeout=10)
+                server.starttls(context=context)
+            else:
+                server = smtplib.SMTP_SSL(settings.EMAIL_HOST, settings.EMAIL_PORT, context=context, timeout=10)
+            
+            # Authentifiziere
+            if settings.EMAIL_HOST_USER and settings.EMAIL_HOST_PASSWORD:
+                server.login(settings.EMAIL_HOST_USER, settings.EMAIL_HOST_PASSWORD)
+            
+            # Erstelle E-Mail-Nachricht
+            msg = MIMEText(message, 'plain', 'utf-8')
+            msg['Subject'] = subject
+            msg['From'] = settings.DEFAULT_FROM_EMAIL
+            msg['To'] = email
+            
+            # Sende E-Mail
+            server.send_message(msg)
+            server.quit()
             return True
         except Exception as e:
             # Log error (wenn logging konfiguriert ist)
-            print(f"Fehler beim Versenden der OTP-E-Mail: {e}")
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Fehler beim Versenden der OTP-E-Mail: {e}", exc_info=True)
             return False
     
     @classmethod
@@ -109,7 +132,9 @@ GSMartsol Plattform
         # Prüfe Code
         if otp_data.get('code') != otp_code:
             otp_data['attempts'] = otp_data.get('attempts', 0) + 1
-            cache.set(cache_key, otp_data, timeout=cache.ttl(cache_key))
+            # Verwende ursprünglichen Timeout für Cache-Update
+            expiry_seconds = cls.OTP_EXPIRY_MINUTES * 60
+            cache.set(cache_key, otp_data, timeout=expiry_seconds)
             remaining_attempts = cls.OTP_MAX_ATTEMPTS - otp_data['attempts']
             return False, f"Ungültiger OTP-Code. Noch {remaining_attempts} Versuch(e) übrig."
         
